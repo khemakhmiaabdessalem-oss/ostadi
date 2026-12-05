@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أساتذتي (Oustadati.dz) - منصة الدروس الخصوصية في الجزائر</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Tajawal -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981', // Emerald Green (Algerian identity)
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hide { display: none; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <!-- ==================== شريط التنقل (Navbar) ==================== -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showView('home')">
+                    <div class="bg-brand-600 text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <span class="font-bold text-xl text-brand-900">أساتذتي<span class="text-brand-500">.dz</span></span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8 space-x-reverse">
+                    <a href="#" onclick="showView('home')" class="text-gray-700 hover:text-brand-600 font-medium">الرئيسية</a>
+                    <a href="#" class="text-gray-700 hover:text-brand-600 font-medium">كيف يعمل؟</a>
+                    <a href="#" onclick="showView('teacher-dashboard')" class="text-gray-700 hover:text-brand-600 font-medium">فضاء الأساتذة</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="text-gray-600 hover:text-brand-600 font-medium hidden sm:block">تسجيل الدخول</button>
+                    <button class="bg-brand-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-brand-700 transition shadow-md">
+                        حساب جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== العرض 1: الصفحة الرئيسية والبحث ==================== -->
+    <div id="home-view" class="fade-in">
+        <!-- Hero Section -->
+        <div class="bg-brand-900 text-white py-12 px-4 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+            <div class="max-w-4xl mx-auto text-center relative z-10">
+                <h1 class="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">
+                    ابحث عن أفضل الأساتذة في <span class="text-brand-400">ولايتك</span>
+                </h1>
+                <p class="text-brand-100 text-lg mb-8">حضوري، عن بعد، تحضير لشهادة المتوسط (BEM) والبكالوريا (BAC) في جميع الولايات الـ 58</p>
+            </div>
+        </div>
+
+        <!-- Search Form (Mobile First) -->
+        <div class="max-w-5xl mx-auto px-4 -mt-8 relative z-20">
+            <div class="bg-white p-5 rounded-2xl shadow-xl border border-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- الولاية -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-location-dot text-brand-500 ml-1"></i> الولاية</label>
+                        <select id="search-wilaya" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="all">كل الولايات</option>
+                            <option value="16">16 - الجزائر</option>
+                            <option value="31">31 - وهران</option>
+                            <option value="25">25 - قسنطينة</option>
+                            <option value="19">19 - سطيف</option>
+                        </select>
+                    </div>
+                    <!-- الطور -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-school text-brand-500 ml-1"></i> الطور</label>
+                        <select id="search-level" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="all">كل الأطوار</option>
+                            <option value="primary">ابتدائي</option>
+                            <option value="middle">متوسط (BEM)</option>
+                            <option value="high">ثانوي (BAC)</option>
+                        </select>
+                    </div>
+                    <!-- المادة -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-book text-brand-500 ml-1"></i> المادة</label>
+                        <select id="search-subject" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="all">كل المواد</option>
+                            <option value="math">رياضيات</option>
+                            <option value="physics">فيزياء</option>
+                            <option value="science">علوم طبيعية</option>
+                            <option value="arabic">لغة عربية</option>
+                        </select>
+                    </div>
+                    <!-- نوع الدرس -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-chalkboard-user text-brand-500 ml-1"></i> طريقة التدريس</label>
+                        <select id="search-type" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="all">الكل</option>
+                            <option value="teacher_home">حضوري (عند الأستاذ)</option>
+                            <option value="student_home">حضوري (عند التلميذ)</option>
+                            <option value="center">مركز دروس</option>
+                            <option value="online">عن بعد (مباشر/مسجل)</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="filterTeachers()" class="w-full mt-4 bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-magnifying-glass"></i> بحث عن أساتذة
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="max-w-6xl mx-auto px-4 py-10">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-star text-yellow-400"></i> أساتذة مميزون قريبون منك
+            </h2>
+            
+            <div id="teachers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- سيتم ملء هذا القسم بواسطة JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== العرض 2: لوحة تحكم الأستاذ ==================== -->
+    <div id="teacher-dashboard" class="hide fade-in max-w-6xl mx-auto px-4 py-8">
+        <div class="flex items-center gap-4 mb-8">
+            <div class="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 text-2xl font-bold">أ.م</div>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">مرحباً، الأستاذ محمد أمين</h2>
+                <p class="text-gray-500">مدرس رياضيات • الجزائر العاصمة • <span class="text-green-600 font-bold"><i class="fa-solid fa-check-circle"></i> موثق</span></p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-gray-500 text-sm">إجمالي الأرباح هذا الشهر</p>
+                <p class="text-3xl font-bold text-brand-600 mt-2">45,000 دج</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-gray-500 text-sm">عدد التلاميذ النشطين</p>
+                <p class="text-3xl font-bold text-blue-600 mt-2">24 تلميذ</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-gray-500 text-sm">التقييم العام</p>
+                <p class="text-3xl font-bold text-yellow-500 mt-2">4.9 <span class="text-sm text-gray-400 font-normal">/ 5</span></p>
+            </div>
+        </div>
+
+        <!-- Add Offer Form -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">إضافة عرض تدريس جديد</h3>
+            <form class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">المستوى والشعبة</label>
+                    <select class="w-full p-3 border rounded-xl">
+                        <option>ثالثة ثانوي - جميع الشعب</option>
+                        <option>ثالثة ثانوي - علوم تجريبية</option>
+                        <option>ثالثة ثانوي - رياضيات</option>
+                        <option>أولى متوسط</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">المادة</label>
+                    <input type="text" value="رياضيات" class="w-full p-3 border rounded-xl bg-gray-50" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">طريقة التدريس</label>
+                    <select class="w-full p-3 border rounded-xl">
+                        <option>حضوري في بيتي/مكتبي</option>
+                        <option>حضوري عند التلميذ</option>
+                        <option>عن بعد مباشر (WebRTC/Zoom)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">السعر للساعة (دج)</label>
+                    <input type="number" placeholder="مثال: 2000" class="w-full p-3 border rounded-xl">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">وصف العرض (المحاور، المراجع...)</label>
+                    <textarea rows="3" class="w-full p-3 border rounded-xl" placeholder="مثال: مراجعة شاملة لمنهجية حل الوضعيات الإدماجية..."></textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <button type="button" class="bg-brand-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-brand-700 w-full md:w-auto">
+                        <i class="fa-solid fa-plus ml-2"></i> نشر العرض
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة الحجز المنبثقة (Modal) ==================== -->
+    <div id="booking-modal" class="hide fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="bg-brand-600 p-4 flex justify-between items-center text-white">
+                <h3 class="font-bold text-lg">تأكيد حجز الحصة</h3>
+                <button onclick="closeModal()" class="hover:bg-brand-700 p-1 rounded"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-4 bg-gray-50 p-3 rounded-xl">
+                    <div class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-xl">👨‍🏫</div>
+                    <div>
+                        <p id="modal-teacher-name" class="font-bold text-gray-800">اسم الأستاذ</p>
+                        <p id="modal-subject" class="text-sm text-gray-500">المادة</p>
+                    </div>
+                    <div class="mr-auto text-left">
+                        <p id="modal-price" class="font-bold text-brand-600 text-lg">0 دج</p>
+                        <p class="text-xs text-gray-400">/ للساعة</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">تاريخ ووقت الحصة</label>
+                        <input type="datetime-local" class="w-full p-3 border rounded-xl">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">طريقة الدفع</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="payment" class="text-brand-600 focus:ring-brand-500" checked>
+                                <i class="fa-solid fa-money-bill-wave text-green-600 text-xl"></i>
+                                <div>
+                                    <p class="font-bold text-sm">الدفع نقداً (عند الحصة)</p>
+                                    <p class="text-xs text-gray-500">تدفع للأستاذ مباشرة بعد انتهاء الحصة</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="payment" class="text-brand-600 focus:ring-brand-500">
+                                <i class="fa-solid fa-mobile-screen text-purple-600 text-xl"></i>
+                                <div>
+                                    <p class="font-bold text-sm">بريدي موب (BaridiMob) / CCP</p>
+                                    <p class="text-xs text-gray-500">تحويل مسبق وتأكيد عبر رفع الوصل</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button onclick="confirmBooking()" class="w-full bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition shadow-lg mt-2">
+                        تأكيد الحجز الآن
+                    </button>
+                    <p class="text-xs text-center text-gray-400 mt-2">بالتأكيد، أنت توافق على شروط الاستخدام وسياسة الإلغاء</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Footer ==================== -->
+    <footer class="bg-gray-900 text-gray-300 py-10 mt-12">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-right">
+            <div>
+                <h4 class="text-white font-bold text-lg mb-4">أساتذتي.dz</h4>
+                <p class="text-sm leading-relaxed">المنصة الجزائرية الأولى لربط الأساتذة الأكفاء بالتلاميذ وأوليائهم في جميع الولايات، بضمان الجودة والشفافية.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-lg mb-4">روابط سريعة</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-brand-400">عن المنصة</a></li>
+                    <li><a href="#" class="hover:text-brand-400">كيف أبدأ كأستاذ؟</a></li>
+                    <li><a href="#" class="hover:text-brand-400">الأسئلة الشائعة</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-lg mb-4">تواصل معنا</h4>
+                <p class="text-sm mb-2"><i class="fa-solid fa-envelope ml-2"></i> contact@oustadati.dz</p>
+                <p class="text-sm mb-4"><i class="fa-solid fa-phone ml-2"></i> 0550 XX XX XX</p>
+                <div class="flex justify-center md:justify-start gap-4 text-xl">
+                    <a href="#" class="hover:text-blue-500"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="hover:text-pink-500"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="hover:text-green-500"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-xs text-gray-600 mt-8 pt-4 border-t border-gray-800">
+            © 2024 أساتذتي.dz - جميع الحقوق محفوظة. صنع بـ ❤️ في الجزائر.
+        </div</footer>
+
+    <!-- ==================== JavaScript Logic ==================== -->
+    <script>
+        // بيانات وهمية للأساتذة (Mock Data)
+        const teachersData = [
+            {
+                id: 1,
+                name: "أ. محمد أمين بن علي",
+                subject: "رياضيات",
+                level: "ثانوي (BAC)",
+                wilaya: "الجزائر",
+                price: 2500,
+                rating: 4.9,
+                reviews: 124,
+                type: "teacher_home",
+                image: "👨‍🏫",
+                tags: ["حضوري عند الأستاذ", "تحضير مكثف"]
+            },
+            {
+                id: 2,
+                name: "أ. فاطمة الزهراء",
+                subject: "علوم طبيعية",
+                level: "ثانوي (BAC)",
+                wilaya: "وهران",
+                price: 2000,
+                rating: 4.8,
+                reviews: 89,
+                type: "online",
+                image: "👩‍🏫",
+                tags: ["عن بعد مباشر", "ملخصات PDF"]
+            },
+            {
+                id: 3,
+                name: "أ. كريم بوعلام",
+                subject: "فيزياء",
+                level: "متوسط (BEM)",
+                wilaya: "قسنطينة",
+                price: 1500,
+                rating: 4.7,
+                reviews: 56,
+                type: "center",
+                image: "👨‍🏫",
+                tags: ["مركز دروس", "مجموعات صغيرة"]
+            },
+            {
+                id: 4,
+                name: "أ. سارة حمادي",
+                subject: "لغة عربية",
+                level: "ابتدائي",
+                wilaya: "الجزائر",
+                price: 1200,
+                rating: 5.0,
+                reviews: 32,
+                type: "student_home",
+                image: "👩‍🏫",
+                tags: ["عند التلميذ", "تأسيس"]
+            }
+        ];
+
+        // دالة عرض الأساتذة
+        function renderTeachers(teachers) {
+            const container = document.getElementById('teachers-list');
+            container.innerHTML = '';
+
+            if (teachers.length === 0) {
+                container.innerHTML = '<div class="col-span-3 text-center py-10 text-gray-500">لا يوجد أساتذة مطابقين لبحثك حالياً.</div>';
+                return;
+            }
+
+            teachers.forEach(teacher => {
+                const typeLabel = {
+                    'teacher_home': 'حضوري عند الأستاذ',
+                    'student_home': 'حضوري عند التلميذ',
+                    'center': 'مركز دروس',
+                    'online': 'عن بعد'
+                }[teacher.type];
+
+                const card = `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition group">
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-14 h-14 bg-brand-50 rounded-full flex items-center justify-center text-2xl group-hover:scale-110 transition">${teacher.image}</div>
+                                    <div>
+                                        <h3 class="font-bold text-gray-800 text-lg">${teacher.name}</h3>
+                                        <p class="text-sm text-gray-500">${teacher.subject} • ${teacher.level}</p>
+                                    </div>
+                                </div>
+                                <div class="text-left">
+                                    <span class="block text-xl font-bold text-brand-600">${teacher.price} دج</span>
+                                    <span class="text-xs text-gray-400">/ للساعة</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-1 mb-4 text-sm">
+                                <span class="text-yellow-400"><i class="fa-solid fa-star"></i></span>
+                                <span class="font-bold text-gray-700">${teacher.rating}</span>
+                                <span class="text-gray-400">(${teacher.reviews} تقييم)</span>
+                                <span class="mx-2 text-gray-300">|</span>
+                                <span class="text-gray-500"><i class="fa-solid fa-location-dot ml-1"></i> ${teacher.wilaya}</span>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                ${teacher.tags.map(tag => `<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-md">${tag}</span>`).join('')}
+                            </div>
+
+                            <button onclick="openBookingModal(${teacher.id})" class="w-full bg-brand-600 text-white font-bold py-2.5 rounded-xl hover:bg-brand-700 transition flex items-center justify-center gap-2">
+                                <i class="fa-regular fa-calendar-check"></i> حجز حصة الآن
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        // دالة فلترة الأساتذة (محاكاة)
+        function filterTeachers() {
+            const wilaya = document.getElementById('search-wilaya').value;
+            const level = document.getElementById('search-level').value;
+            const subject = document.getElementById('search-subject').value;
+            const type = document.getElementById('search-type').value;
+
+            // في التطبيق الحقيقي، هذا يرسل طلب API للخادم
+            // هنا سنقوم بفلترة بسيطة للعرض
+            let filtered = teachersData;
+            
+            if (wilaya !== 'all') {
+                // محاكاة بسيطة للفلترة حسب الولاية
+                filtered = filtered.filter(t => t.wilaya === "الجزائر" || wilaya === 'all'); 
+            }
+            
+            renderTeachers(filtered);
+            
+            // تأثير بصري بسيط للإشارة إلى أن البحث تم
+            const btn = document.querySelector('button[onclick="filterTeachers()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> جاري البحث...';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 600);
+        }
+
+        // دالة التنقل بين العروض (Views)
+        function showView(viewName) {
+            document.getElementById('home-view').classList.add('hide');
+            document.getElementById('teacher-dashboard').classList.add('hide');
+            
+            if (viewName === 'home') {
+                document.getElementById('home-view').classList.remove('hide');
+            } else if (viewName === 'teacher-dashboard') {
+                document.getElementById('teacher-dashboard').classList.remove('hide');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // دوال النافذة المنبثقة (Modal)
+        function openBookingModal(teacherId) {
+            const teacher = teachersData.find(t => t.id === teacherId);
+            if (!teacher) return;
+
+            document.getElementById('modal-teacher-name').innerText = teacher.name;
+            document.getElementById('modal-subject').innerText = `${teacher.subject} • ${teacher.level}`;
+            document.getElementById('modal-price').innerText = `${teacher.price} دج`;
+            
+            document.getElementById('booking-modal').classList.remove('hide');
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').classList.add('hide');
+        }
+
+        function confirmBooking() {
+            const btn = document.querySelector('#booking-modal button[onclick="confirmBooking()"]');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> جاري التأكيد...';
+            
+            setTimeout(() => {
+                alert('تم إرسال طلب الحجز بنجاح! سيتواصل معك الأستاذ قريباً لتأكيد الموعد.');
+                closeModal();
+                btn.innerHTML = 'تأكيد الحجز الآن';
+            }, 1500);
+        }
+
+        // إغلاق النافذة عند النقر خارجها
+        document.getElementById('booking-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // التشغيل الأولي
+        renderTeachers(teachersData);
+    </script>
+</body>
+</html>
